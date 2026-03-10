@@ -1,0 +1,234 @@
+
+<html>
+<head>
+    <title>Dự báo thời tiết 12 tháng năm 2026</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        h1 { color: #2c3e50; }
+        h2 { color: #34495e; }
+        table { border-collapse: collapse; width: 100%; }
+        th { background-color: #3498db; color: white; padding: 12px; }
+        td { padding: 10px; text-align: center; border-bottom: 1px solid #ddd; }
+        tr:hover { background-color: #f5f5f5; }
+        .very-high { background-color: #ffcccc; }
+        .medium { background-color: #ffffcc; }
+        .low { background-color: #ccffcc; }
+    </style>
+</head>
+<body>
+    <h1>📊 DỰ BÁO THỜI TIẾT 12 THÁNG NĂM 2026</h1>
+    <p>Dự báo được thực hiện bằng mô hình Ensemble (LightGBM + XGBoost)</p>
+    
+    <h2>Bảng dự báo chi tiết</h2>
+    <table border="1" class="dataframe table table-striped">
+  <thead>
+    <tr style="text-align: right;">
+      <th>thang</th>
+      <th>precipitation_sum (mm)</th>
+      <th>wind_gusts_10m_max (km/h)</th>
+      <th>surface_pressure_mean (hPa)</th>
+      <th>storm_probability (%)</th>
+      <th>nguy_co_bao_lu</th>
+      <th>thang_so</th>
+      <th>mua</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-01</td>
+      <td>54.41</td>
+      <td>45.06</td>
+      <td>1014.92</td>
+      <td>2.33</td>
+      <td>Thấp</td>
+      <td>1</td>
+      <td>Mùa đông</td>
+    </tr>
+    <tr>
+      <td>2026-02</td>
+      <td>55.17</td>
+      <td>41.19</td>
+      <td>1013.80</td>
+      <td>0.33</td>
+      <td>Thấp</td>
+      <td>2</td>
+      <td>Mùa đông</td>
+    </tr>
+    <tr>
+      <td>2026-03</td>
+      <td>72.70</td>
+      <td>43.04</td>
+      <td>1009.32</td>
+      <td>0.67</td>
+      <td>Thấp</td>
+      <td>3</td>
+      <td>Mùa xuân</td>
+    </tr>
+    <tr>
+      <td>2026-04</td>
+      <td>125.49</td>
+      <td>44.76</td>
+      <td>1006.31</td>
+      <td>1.33</td>
+      <td>Thấp</td>
+      <td>4</td>
+      <td>Mùa xuân</td>
+    </tr>
+    <tr>
+      <td>2026-05</td>
+      <td>287.16</td>
+      <td>44.08</td>
+      <td>1002.90</td>
+      <td>100.00</td>
+      <td>CAO</td>
+      <td>5</td>
+      <td>Mùa xuân</td>
+    </tr>
+    <tr>
+      <td>2026-06</td>
+      <td>352.47</td>
+      <td>38.53</td>
+      <td>998.52</td>
+      <td>100.00</td>
+      <td>CAO</td>
+      <td>6</td>
+      <td>Mùa hè</td>
+    </tr>
+    <tr>
+      <td>2026-07</td>
+      <td>357.38</td>
+      <td>39.56</td>
+      <td>997.44</td>
+      <td>100.00</td>
+      <td>CAO</td>
+      <td>7</td>
+      <td>Mùa hè</td>
+    </tr>
+    <tr>
+      <td>2026-08</td>
+      <td>373.21</td>
+      <td>48.23</td>
+      <td>998.91</td>
+      <td>99.67</td>
+      <td>CAO</td>
+      <td>8</td>
+      <td>Mùa hè</td>
+    </tr>
+    <tr>
+      <td>2026-09</td>
+      <td>266.62</td>
+      <td>42.29</td>
+      <td>1004.15</td>
+      <td>99.67</td>
+      <td>CAO</td>
+      <td>9</td>
+      <td>Mùa thu</td>
+    </tr>
+    <tr>
+      <td>2026-10</td>
+      <td>134.95</td>
+      <td>44.03</td>
+      <td>1009.39</td>
+      <td>0.00</td>
+      <td>Thấp</td>
+      <td>10</td>
+      <td>Mùa thu</td>
+    </tr>
+    <tr>
+      <td>2026-11</td>
+      <td>57.80</td>
+      <td>40.18</td>
+      <td>1012.68</td>
+      <td>0.67</td>
+      <td>Thấp</td>
+      <td>11</td>
+      <td>Mùa thu</td>
+    </tr>
+    <tr>
+      <td>2026-12</td>
+      <td>32.74</td>
+      <td>43.66</td>
+      <td>1015.17</td>
+      <td>0.67</td>
+      <td>Thấp</td>
+      <td>12</td>
+      <td>Mùa đông</td>
+    </tr>
+  </tbody>
+</table>
+    
+    <h2>Thống kê theo mùa</h2>
+    <table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Tổng mưa (mm)</th>
+      <th>Mưa TB (mm)</th>
+      <th>Mưa max (mm)</th>
+      <th>Gió max (km/h)</th>
+      <th>Gió TB (km/h)</th>
+      <th>XS bão TB (%)</th>
+      <th>XS bão max (%)</th>
+      <th>Số tháng</th>
+    </tr>
+    <tr>
+      <th>mua</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Mùa hè</th>
+      <td>1083.06</td>
+      <td>361.02</td>
+      <td>373.21</td>
+      <td>48.23</td>
+      <td>42.11</td>
+      <td>99.89</td>
+      <td>100.00</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>Mùa thu</th>
+      <td>459.37</td>
+      <td>153.12</td>
+      <td>266.62</td>
+      <td>44.03</td>
+      <td>42.17</td>
+      <td>33.45</td>
+      <td>99.67</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>Mùa xuân</th>
+      <td>485.35</td>
+      <td>161.78</td>
+      <td>287.16</td>
+      <td>44.76</td>
+      <td>43.96</td>
+      <td>34.00</td>
+      <td>100.00</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>Mùa đông</th>
+      <td>142.32</td>
+      <td>47.44</td>
+      <td>55.17</td>
+      <td>45.06</td>
+      <td>43.30</td>
+      <td>1.11</td>
+      <td>2.33</td>
+      <td>3</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

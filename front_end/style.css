@@ -1,0 +1,144 @@
+#container {
+    width: 100%;
+    height: 100vh;
+    overflow-y: auto;
+    background-color: var(--background-color);
+    background: url("./img/troinang.webp") center / cover no-repeat fixed;
+}
+
+.header {
+    text-align: center;
+    font-size: 2.5em;
+    margin: 20px 40px;
+    display: flex;
+}
+
+.header img {
+    width: 60px;
+    height: 60px;
+    margin-right: 20px;
+    border-radius: 50%;
+}
+
+.header .header__search {
+    flex: 1;
+    padding: 10px 15px;
+    font-size: 20px;
+    border: none;
+    border-radius: 20px;
+    box-shadow: var(--shadown-color) 0px 7px 29px 0px;
+    background-color: var(--background-box-color);
+    color: white;
+}
+
+.header .header__search::placeholder {
+    color: white;
+}
+
+.cityList {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px 40px;
+    background-color: var(--background-box-color);
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.result {
+    margin: 20px 40px;
+    padding: 20px;
+    border-radius: 20px;
+    background-color: var(--background-box-color);
+    color: #003366;
+    box-shadow: var(--shadown-color) 0px 7px 29px 0px;
+}
+
+.title {
+    width: 100%;
+    text-align: left;
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    margin: 20px 0 32px;
+}
+
+.dayList,
+.monthList {
+    width: 100%;
+    height: 320px;
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    position: relative;
+    /* padding: 60px 0 0; */
+    /* Ẩn trên Chrome, Safari, Edge, Opera */
+    ::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Ẩn trên Firefox */
+    scrollbar-width: none;
+
+    /* Ẩn trên IE và Edge cũ */
+    -ms-overflow-style: none;
+
+    /* Đảm bảo vẫn cuộn được */
+    overflow: auto;
+}
+
+.dayList table,
+.monthList table {
+    width: 100%;
+    border-collapse: collapse;
+    user-select: none;
+}
+
+.dayList th,
+.dayList td,
+.monthList th,
+.monthList td {
+    padding: 16px 24px;
+    text-align: left;
+    color: #000;
+    font-size: 20px;
+}
+
+
+/* ------------<< hiệu ứng scroll table >>--------------- */
+/* 1. Tạo thanh cuộn (Scrollbar) cho container chứa bảng */
+.dayList,
+.monthList {
+    max-height: 400px; /* Bạn có thể tuỳ chỉnh chiều cao này theo ý muốn */
+    overflow-y: auto;  /* Tự động hiện thanh cuộn dọc khi dữ liệu dài quá chiều cao */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1); /* Thêm tí bóng đổ cho đẹp */
+}
+
+/* 2. Style cơ bản cho bảng */
+.dayList table,
+.monthList table {
+    width: 100%;
+    border-collapse: collapse; /* Bắt buộc để khi cuộn không bị lộ khe hở viền */
+    text-align: center;
+}
+
+/* 3. Bí kíp dính chặt Header (Sticky) */
+.dayList thead th,
+.monthList thead th {
+    position: sticky;
+    top: 0; /* Dính chặt ở khoảng cách 0px so với mép trên của .dayList */
+    
+    /* ⚠️ BẮT BUỘC: Phải có màu nền, nếu không chữ của tbody cuộn lên sẽ bị đè lộn xộn */
+    background-color: #3498db; 
+    color: white;
+    
+    z-index: 1; /* Đảm bảo thead luôn nổi lên trên cùng, không bị tbody che lấp */
+    padding: 12px;
+}
+
+/* Thêm tí viền và đệm cho tbody để nhìn mượt hơn */
+.dayList tbody td,
+.monthList tbody td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}

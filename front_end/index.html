@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự Báo Thời Tiết</title>
+
+    <link rel="icon" type="image/x-icon" href="./img/dubaothoitiet.jpg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="reset.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <!-- chart js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="container">
+        <!-- header -->
+        <div class="header">
+            <img src="./img/logo.webp" alt="">
+            <input class="header__search" type="text" name="city" id="cityInput" placeholder="Nhập tên thành phố...">
+        </div>
+        <!-- city list -->
+        <!-- <div class="cityList">
+            <select name="cities" id="">
+                <option value="hanoi">Hà Nội</option>
+                <option value="hcm">Hồ Chí Minh</option>
+                <option value="danang">Đà Nẵng</option>
+                <option value="hue">Huế</option>
+                <option value="hai phong">Hải Phòng</option>
+            </select>
+        </div> -->
+        <!-- 30 days -->
+        <div class="result">
+            <h2 class="title">TÌNH TRẠNG BÁO LŨ TRONG 30 NGÀY TIẾP THEO</h2>
+            <div class="dayList">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Lượng mưa</th>
+                            <th>Tốc độ gió</th>
+                            <th>Áp suất bề mặt</th>
+                            <th>Xác suất bão</th>
+                            <th>Xác suất lũ</th>
+                            <th>Mức độ rủi ro</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="chart-container" style="width: 100%; max-width: 1200px; margin: 20px auto; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); background: rgba(255,255,255,0.6); color: #fff;">
+                <canvas id="dayComboChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 12 months -->
+        <div class="result">
+            <h2 class="title">TỔNG QUAN RỦI RO BÃO LŨ 12 THÁNG TỚI</h2>
+            <div class="monthList"> <table>
+                    <thead>
+                        <tr>
+                            <th>Tháng</th>
+                            <th>Lượng mưa tổng (mm)</th>
+                            <th>Gió giật cao nhất</th>
+                            <th>Áp suất trung bình</th>
+                            <th>Xác suất bão</th>
+                            <th>Mức độ rủi ro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            <div class="chart-container" style="width: 100%; max-width: 1200px; margin: 20px auto; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); background: rgba(255,255,255,0.6); color: #fff;">
+                <canvas id="monthComboChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- <script src="app.js"></script> -->
+    <!-- 30days js -->
+    <script>
+        // Bộ từ điển dịch Thứ sang tiếng Việt
+        const dayMap = {
+            "Monday": "Thứ Hai", "Tuesday": "Thứ Ba", "Wednesday": "Thứ Tư",
+            "Thursday": "Thứ Năm", "Friday": "Thứ Sáu", "Saturday": "Thứ Bảy", "Sunday": "Chủ Nhật"
+        };
+
+        let weather30DaysArray = [];
+        const tbody = document.querySelector('.dayList tbody');
+
+        // ham render bảng dữ liệu 30days
+        function renderTable(dataArray) {
+            let rowsHTML = '';
+
+            dataArray.forEach((item, index) => {
+                // Format ngày và thứ
+                const dateParts = item.Ngay.split('-');
+                const shortDate = `${dateParts[2]}/${dateParts[1]}`;
+                const viDay = dayMap[item.Thu] || item.Thu;
+
+                // Xử lý màu sắc và Icon gộp chung vào cột cuối
+                let statusColor = "green";
+                let statusIcon = "🟢"; 
+                
+                if (item.Muc_do_rui_ro === "Trung bình") {
+                    statusColor = "orange";
+                    statusIcon = "🟡"; 
+                } else if (item.Muc_do_rui_ro === "Cao" || item.Muc_do_rui_ro === "Rất cao") {
+                    statusColor = "red";
+                    statusIcon = "🔴"; 
+                }
+
+                // Gắn HTML 7 cột
+                rowsHTML += `
+                    <tr>
+                        <td>(${shortDate}) ${viDay}</td>
+                        <td>${item['precipitation_sum (mm)']} mm</td>
+                        <td>${item['wind_gusts_10m_max (km/h)']} km/h</td>
+                        <td>${item['surface_pressure_mean (hPa)']} hPa</td>
+                        <td>${item.Xac_suat_bao}%</td>
+                        <td>${item.Xac_suat_lu}%</td>
+                        <td style="color: ${statusColor}; font-weight: bold;">
+                            ${statusIcon} ${item.Muc_do_rui_ro}
+                        </td>
+                        <td><p index="${index}" style="color: #3498db; cursor: pointer;">Chi tiết</p></td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rowsHTML;
+        }
+
+        // Hàm vẽ 4 đường Line lên cùng 1 biểu đồ
+        function renderChart(dataArray) {
+            // 1. Tách mảng dữ liệu
+            const labelsNgay = dataArray.map(item => {
+                const parts = item.Ngay.split('-');
+                return `${parts[2]}/${parts[1]}`; // Hiển thị kiểu Ngày/Tháng (01/03)
+            });
+
+            const dataMua = dataArray.map(item => item['precipitation_sum (mm)']);
+            const dataGioGiat = dataArray.map(item => item['wind_gusts_10m_max (km/h)']);
+            const dataApSuat = dataArray.map(item => item['surface_pressure_mean (hPa)']);
+            
+            // Lưu ý: Đề phòng API chưa trả về cột 'wind_speed_10m_max (km/h)', ta thêm '|| 0' để không bị lỗi biểu đồ
+            const dataTocDoGio = dataArray.map(item => item['wind_speed_10m_max (km/h)'] || 0);
+
+            // 2. Lấy thẻ Canvas
+            const ctx = document.getElementById('dayComboChart').getContext('2d');
+
+            // 3. Khởi tạo Chart
+            Chart.defaults.color = '#000';
+            Chart.defaults.font.family = 'Arial, sans-serif';
+            new Chart(ctx, {
+                type: 'line', // Đặt kiểu mặc định là biểu đồ đường
+                data: {
+                    labels: labelsNgay,
+                    datasets: [
+                        {
+                            label: 'Lượng mưa (mm)',
+                            data: dataMua,
+                            borderColor: '#3498db', // Xanh dương
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderWidth: 2,
+                            yAxisID: 'y', // Dùng trục Trái
+                            tension: 0.3, // Làm cong đường nối
+                            fill: true    // Đổ màu mờ dưới đường cho đẹp
+                        },
+                        {
+                            label: 'Gió giật (km/h)',
+                            data: dataGioGiat,
+                            borderColor: '#e74c3c', // Đỏ
+                            backgroundColor: '#e74c3c',
+                            borderWidth: 2,
+                            yAxisID: 'y', // Dùng trục Trái
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Tốc độ gió (km/h)',
+                            data: dataTocDoGio,
+                            borderColor: '#f39c12', // Vàng cam
+                            backgroundColor: '#f39c12',
+                            borderWidth: 2,
+                            borderDash: [5, 5], // Dùng nét đứt để phân biệt với gió giật
+                            yAxisID: 'y', // Dùng trục Trái
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Áp suất (hPa)',
+                            data: dataApSuat,
+                            borderColor: '#9b59b6', // Tím
+                            backgroundColor: '#9b59b6',
+                            borderWidth: 2,
+                            yAxisID: 'y1', // Dùng trục Phải (Vì chỉ số > 1000)
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false, // Trỏ chuột vào 1 ngày sẽ hiện tooltip của cả 4 chỉ số
+                    },
+                    plugins: {
+                        title: { display: true, text: 'Biểu đồ Diễn biến Thời tiết 30 ngày', font: { size: 16 } }
+                    },
+                    scales: {
+                        // Cấu hình trục tung bên TRÁI (Mưa & Gió)
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Mưa (mm) & Gió (km/h)', color: '#333' }
+                        },
+                        // Cấu hình trục tung bên PHẢI (Áp suất)
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Áp suất (hPa)', color: '#9b59b6' },
+                            // Giới hạn trục áp suất để đường uốn lượn nhìn rõ hơn (ví dụ: 980 -> 1030)
+                            min: 980,
+                            max: 1030,
+                            grid: {
+                                drawOnChartArea: false, // Tắt lưới ngang của trục này để tránh rối mắt
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // GỌI API
+        fetch('http://localhost:8000/api/du-bao-30-ngay')
+            .then(response => response.json())
+            .then(result => {
+                weather30DaysArray = result.data;
+                renderTable(weather30DaysArray); // Hàm đổ dữ liệu vào bảng
+                renderChart(weather30DaysArray); // Hàm vẽ biểu đồ 4 đường 👈 Thêm dòng này
+            })
+            .catch(error => {
+                console.error("Lỗi gọi API:", error);
+                tbody.innerHTML = '<tr><td colspan="7">Không thể tải dữ liệu...</td></tr>';
+            });
+    </script>
+
+    <!-- 12months js -->
+    <script>
+        // 1. Xác định vị trí tbody của Bảng 12 tháng
+        const tbodyMonth = document.querySelector('.monthList tbody');
+
+        // 2. Hàm đổ dữ liệu 12 tháng ra bảng
+        function renderMonthTable(dataArray) {
+            let rowsHTML = '';
+
+            dataArray.forEach(item => {
+                // Xử lý chuỗi Tháng: Chuyển "2026-01" thành "Tháng 01/2026"
+                const monthParts = item.thang.split('-');
+                const displayMonth = `Tháng ${monthParts[1]}/${monthParts[0]}`;
+
+                // Xử lý màu sắc và Icon tùy theo mức độ rủi ro
+                let statusColor = "green";
+                let statusIcon = "🟢"; 
+                
+                if (item.nguy_co_bao_lu === "Trung bình") {
+                    statusColor = "orange";
+                    statusIcon = "🟡"; 
+                } else if (item.nguy_co_bao_lu === "Cao" || item.nguy_co_bao_lu === "Rất cao") {
+                    statusColor = "red";
+                    statusIcon = "🔴"; 
+                }
+
+                // Nối HTML cho 6 cột
+                rowsHTML += `
+                    <tr>
+                        <td style="font-weight: bold;">${displayMonth}</td>
+                        <td>${item['precipitation_sum (mm)']}</td>
+                        <td>${item['wind_gusts_10m_max (km/h)']} km/h</td>
+                        <td>${item['surface_pressure_mean (hPa)']} hPa</td>
+                        <td>${item.storm_probability}%</td>
+                        <td style="color: ${statusColor}; font-weight: bold;">
+                            ${statusIcon} ${item.nguy_co_bao_lu}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbodyMonth.innerHTML = rowsHTML;
+        }
+        // Hàm vẽ biểu đồ 4 đường cho 12 Tháng
+        function renderMonthChart(dataArray) {
+            // 1. Tách mảng dữ liệu
+            const labelsThang = dataArray.map(item => {
+                const parts = item.thang.split('-');
+                return `${parts[1]}/${parts[0]}`; // Hiển thị kiểu Tháng/Năm (01/2026)
+            });
+
+            const dataMua = dataArray.map(item => item['precipitation_sum (mm)']);
+            const dataGioGiat = dataArray.map(item => item['wind_gusts_10m_max (km/h)']);
+            const dataApSuat = dataArray.map(item => item['surface_pressure_mean (hPa)']);
+            
+            // Dùng || 0 phòng trường hợp API chưa trả về cột Tốc độ gió
+            const dataTocDoGio = dataArray.map(item => item['wind_speed_10m_max (km/h)'] || 0); 
+
+            // 2. Lấy thẻ Canvas
+            const ctx = document.getElementById('monthComboChart').getContext('2d');
+
+            // 3. Tiến hành vẽ biểu đồ
+            new Chart(ctx, {
+                type: 'line', 
+                data: {
+                    labels: labelsThang,
+                    datasets: [
+                        {
+                            label: 'Lượng mưa (mm)',
+                            data: dataMua,
+                            borderColor: '#3498db', // Xanh dương
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            borderWidth: 2,
+                            yAxisID: 'y', // Trục Trái
+                            tension: 0.3, 
+                            fill: true    
+                        },
+                        {
+                            label: 'Gió giật (km/h)',
+                            data: dataGioGiat,
+                            borderColor: '#e74c3c', // Đỏ
+                            backgroundColor: '#e74c3c',
+                            borderWidth: 2,
+                            yAxisID: 'y', // Trục Trái
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Tốc độ gió (km/h)',
+                            data: dataTocDoGio,
+                            borderColor: '#f39c12', // Vàng cam
+                            backgroundColor: '#f39c12',
+                            borderWidth: 2,
+                            borderDash: [5, 5], // Nét đứt
+                            yAxisID: 'y', // Trục Trái
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Áp suất (hPa)',
+                            data: dataApSuat,
+                            borderColor: '#9b59b6', // Tím
+                            backgroundColor: '#9b59b6',
+                            borderWidth: 2,
+                            yAxisID: 'y1', // Trục Phải
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false, 
+                    },
+                    plugins: {
+                        title: { display: true, text: 'Biểu đồ Diễn biến Thời tiết 12 Tháng tới', font: { size: 16 } }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Mưa (mm) & Gió (km/h)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Áp suất (hPa)' },
+                            min: 980, max: 1030,
+                            grid: { drawOnChartArea: false } 
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // 3. GỌI API 12 THÁNG
+        fetch('http://localhost:8000/api/du-bao-12-thang')
+            .then(response => response.json())
+            .then(result => {
+                // Hứng mảng dữ liệu 12 tháng
+                const weather12MonthsArray = result.data;
+                
+                // Gọi hàm in ra bảng
+                renderMonthTable(weather12MonthsArray);
+                renderMonthChart(weather12MonthsArray);
+            })
+            .catch(error => {
+                console.error("Lỗi gọi API 12 tháng:", error);
+                tbodyMonth.innerHTML = '<tr><td colspan="6">Không thể tải dữ liệu...</td></tr>';
+            });
+    </script>
+
+</body>
+</html>
